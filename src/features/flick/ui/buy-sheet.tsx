@@ -63,7 +63,7 @@ export function BuySheet({ card, onClose }: { card: Card | null; onClose: () => 
       setPhase({ kind: 'done', sig: getBase58Decoder().decode(sigBytes) })
     } catch (e) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-      setPhase({ kind: 'error', msg: e instanceof Error ? e.message : 'The wallet did not sign' })
+      setPhase({ kind: 'error', msg: walletError(e) })
     }
   }
 
@@ -249,3 +249,14 @@ const styles = StyleSheet.create({
   },
   ghostText: { color: C.text, fontWeight: '700' },
 })
+
+// Mobile Wallet Adapter errors arrive as "<code>/<text>"; say what happened and whether anything was spent.
+function walletError(e: unknown): string {
+  const raw = e instanceof Error ? e.message : String(e ?? '')
+  if (/^-3|declin|reject|not signed/i.test(raw)) return 'You declined in the wallet. Nothing was sent.'
+  if (/^-4|not submitted/i.test(raw))
+    return 'The network refused the trade, so nothing was spent. Usually the wallet is short of SOL for the amount plus fees.'
+  if (/^-1|authoriz/i.test(raw)) return 'The wallet session ended. Connect again, then buy.'
+  if (/blockhash|expired/i.test(raw)) return 'The quote expired. Close the sheet and swipe up for a fresh one.'
+  return 'The wallet could not finish the trade. Check the wallet before trying again.'
+}

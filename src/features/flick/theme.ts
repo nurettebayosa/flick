@@ -20,7 +20,9 @@ export function usd(v: number | null | undefined): string {
   if (v >= 1e9) return `$${(v / 1e9).toFixed(2)}B`
   if (v >= 1e6) return `$${(v / 1e6).toFixed(2)}M`
   if (v >= 1e3) return `$${(v / 1e3).toFixed(1)}K`
-  return `$${v.toFixed(0)}`
+  if (v >= 100) return `$${v.toFixed(0)}`
+  if (v > 0 && v < 0.01) return '<$0.01'
+  return `$${v.toFixed(2)}`
 }
 
 export function price(v: number | null | undefined): string {
