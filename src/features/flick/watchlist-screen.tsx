@@ -85,9 +85,17 @@ function Row({ w, now }: { w: Watched; now?: number }) {
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Text style={styles.symbol} numberOfLines={1}>
-          {w.symbol}
-        </Text>
+        <View style={styles.symRow}>
+          <Text style={styles.symbol} numberOfLines={1}>
+            {w.symbol}
+          </Text>
+          {w.matchedAt ? (
+            <View style={styles.matchTag}>
+              <Ionicons name="heart" size={10} color={C.bg} />
+              <Text style={styles.matchText}>MATCH</Text>
+            </View>
+          ) : null}
+        </View>
         <Text style={styles.sub} numberOfLines={1}>
           Added {age(new Date(w.addedAt).toISOString())} ago at {price(w.addedPrice)}
         </Text>
@@ -147,7 +155,10 @@ const styles = StyleSheet.create({
   logo: { width: 42, height: 42, borderRadius: 13, backgroundColor: C.raised },
   logoEmpty: { alignItems: 'center', justifyContent: 'center' },
   logoLetter: { color: C.honey, fontSize: 18, fontWeight: '700' },
-  symbol: { color: C.text, fontSize: 17, fontWeight: '800' },
+  symbol: { color: C.text, fontSize: 17, fontWeight: '800', flexShrink: 1 },
+  symRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  matchTag: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: C.honey, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 },
+  matchText: { color: C.bg, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
   sub: { color: C.mute, fontSize: 12 },
   right: { alignItems: 'flex-end' },
   price: { color: C.text, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },

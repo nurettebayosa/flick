@@ -74,3 +74,26 @@ export function fetchBuyCheck(mint: string, sol: number, user?: string) {
   if (user) q.set('user', user)
   return getJson<BuyCheck>(`/api/buy?${q}`)
 }
+
+export type Timeframe = '1h' | '6h' | '24h' | '7d'
+
+export type TokenProfile = {
+  mint: string
+  tf: Timeframe
+  chart: [number, number, number][]
+  pools: { address: string; name: string; dex: string; liquidity_usd: number; volume_24h_usd: number }[]
+  safety: Safety
+  holders_split: Record<string, number>
+  description: string
+  links: { website: string | null; x: string | null; telegram: string | null }
+}
+
+export function useToken(mint: string | undefined, pool: string | undefined, tf: Timeframe) {
+  return useQuery({
+    queryKey: ['token', mint, pool, tf],
+    queryFn: () => getJson<TokenProfile>(`/api/token?mint=${mint}&pool=${pool}&tf=${tf}`),
+    enabled: !!mint && !!pool,
+    staleTime: 30_000,
+    placeholderData: (prev) => prev,
+  })
+}

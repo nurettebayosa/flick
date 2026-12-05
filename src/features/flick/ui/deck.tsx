@@ -32,11 +32,13 @@ export function Deck({
   cards,
   index,
   onSwipe,
+  onTap,
   register,
 }: {
   cards: Card[]
   index: number
   onSwipe: (dir: SwipeDir, card: Card) => void
+  onTap: (card: Card) => void
   register?: (fling: (dir: SwipeDir) => void) => void
 }) {
   const { width } = useWindowDimensions()
@@ -66,7 +68,7 @@ export function Deck({
       ) : null}
       {top ? (
         // Keyed by mint: each new top card mounts with its own position at zero, so there is no reset frame.
-        <SwipeCard key={top.mint} card={top} width={width} cardWidth={cardWidth} drag={drag} onSwipe={onSwipe} register={register} />
+        <SwipeCard key={top.mint} card={top} width={width} cardWidth={cardWidth} drag={drag} onSwipe={onSwipe} onTap={onTap} register={register} />
       ) : null}
     </View>
   )
@@ -78,6 +80,7 @@ function SwipeCard({
   cardWidth,
   drag,
   onSwipe,
+  onTap,
   register,
 }: {
   card: Card
@@ -85,6 +88,7 @@ function SwipeCard({
   cardWidth: number
   drag: SharedValue<number>
   onSwipe: (dir: SwipeDir, card: Card) => void
+  onTap: (card: Card) => void
   register?: (fling: (dir: SwipeDir) => void) => void
 }) {
   const x = useSharedValue(0)
@@ -159,6 +163,14 @@ function SwipeCard({
       }
     })
 
+  // A tap opens the profile; Exclusive gives the drag first claim, so a swipe never also counts as a tap.
+  const tap = Gesture.Tap()
+    .maxDuration(250)
+    .onEnd((_e, ok) => {
+      if (ok) scheduleOnRN(onTap, card)
+    })
+  const gesture = Gesture.Exclusive(pan, tap)
+
   const style = useAnimatedStyle(() => ({
     transform: [
       { translateX: x.get() },
@@ -171,7 +183,7 @@ function SwipeCard({
   const buyTag = useAnimatedStyle(() => ({ opacity: interpolate(y.get(), [Y_COMMIT, -30], [1, 0], 'clamp') }))
 
   return (
-    <GestureDetector gesture={pan}>
+    <GestureDetector gesture={gesture}>
       <Animated.View style={[styles.layer, style]}>
         <TokenCard card={card} width={cardWidth} />
         <Animated.View style={[styles.tag, styles.tagWatch, watchTag]} pointerEvents="none">
